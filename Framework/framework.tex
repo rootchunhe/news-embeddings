@@ -311,7 +311,7 @@ With estimated coefficients held fixed, linearity gives an exact additive attrib
 \qquad
 \Gamma_j(h)=\Cov(\hat y^j,r_h).
 \]
-The equality holds with the same within-day normalization and aggregation applied to every component. CKX's decile portfolio returns are not linear in the forecast, so this attribution concerns predictive covariance.
+The equality holds with the same within-day normalization and aggregation applied to every component. Decile portfolio returns are not linear in the forecast, so this attribution concerns predictive covariance.
 
 For the monthly attribution, let $\mathbf E_\tau$ be the matrix of firm-month embeddings, with stocks in rows and embedding coordinates in columns. Let $\mathbf E_\tau^{(j)}$ be its component matrices and $\mathbf r_{\tau+h}$ the corresponding stocks' returns $h$ months later. Let $\mathsf M_\tau$ be the cross-sectional residual-maker for firm characteristics, including an intercept, and $\mathsf Q_\tau$ the diagonal matrix that recursively standardizes each embedding coordinate by its standard deviation. DKPT estimate portfolio coefficients $b_\tau$ by MSRR.
 
@@ -642,7 +642,7 @@ z^F=\bar z+\bar x^F,\qquad
 z^{I_L}=\bar x^L-\bar x^F,\qquad
 z^{I_D}=x-\bar x^L,
 \]
-respectively. These terms sum to $z$. Let $z_X^j$ denote the projection of each $z^j$ on $X$ and a constant, so that $\sum_j z_X^j=z_X$. So far, the embedding along $e_z$ contains only $gz$ and language noise. To study residualization, we allow characteristics to move the text along this coordinate without reflecting the state. Along $e_z$, the monthly embedding is then $gz+\psi'X$ plus language noise of variance $1/\bar n$, where $\psi'X$ is this characteristic-driven text. The rest of the appendix, including the calibration, sets $\psi=0$. Residualization removes $\psi'X$, so the residualized monthly targets do not depend on $\psi$.
+respectively. These terms sum to $z$. Let $z_X^j$ denote the projection of each $z^j$ on $X$ and a constant, so that $\sum_j z_X^j=z_X$. So far, the embedding along $e_z$ contains only $gz$ and language noise. To study residualization, we allow characteristics to move the text along this coordinate without reflecting the state. Along $e_z$, the monthly embedding is then $gz+\psi'X$ plus language noise of variance $1/\bar n$, where $\psi'X$ is this characteristic-driven text. The rest of this document, including the calibration, sets $\psi=0$. Residualization removes $\psi'X$, so the residualized monthly targets do not depend on $\psi$.
 
 \begin{proposition}[Residualization on characteristics]\label{prop:D3}
 Let $R^2(z\mid X)$ denote the fraction of state variance explained by $X$. Suppose that $a_K$, $\tilde\nu$, and $\zeta$ are uncorrelated with $X$, and that $X$ contains no additional information about expected returns conditional on the news and the state:
@@ -930,7 +930,7 @@ Under joint normality and small correlations, rank IC is approximately proportio
 \]
 where $\sigma_{j,p}^o$ and $\sigma_{r,p}$ denote the period-level cross-sectional dispersions of the forecast component and returns.
 
-We assume that, absent memory, the two encoders would exhibit the same proportional change in rank IC for each component:\footnote{Memory-related predictability disappears at the pretraining cutoff date, creating a sharp break that may dominate other changes in baseline predictability. Because both encoders predict returns for the same firms over the same periods, much of the remaining variation is likely to be shared across encoders.}
+We assume that, absent memory, the two encoders would exhibit the same proportional change in rank IC for each component:\footnote{Memory-related predictability disappears at the pretraining cutoff date, creating a sharp break that may dominate other changes in baseline predictability.}
 \[
 \xi_j^{\mathrm{Llama2}}
 \frac{\sigma_{j,1}^{\mathrm{Llama2}}}{\sigma_{j,2}^{\mathrm{Llama2}}}
@@ -939,6 +939,18 @@ We assume that, absent memory, the two encoders would exhibit the same proportio
 \frac{\sigma_{j,1}^{\mathrm{RoBERTa}}}{\sigma_{j,2}^{\mathrm{RoBERTa}}}.
 \]
 After an encoder's pretraining cutoff, its memory covariance vanishes, so its memory-free share computed for that period equals one.
+
+In the model, this assumption restricts changes in the composition of each forecast component. For $F$ and $E_L$, encoder $o$'s forecast component in period $p$ is a state term $g\,e_z'\beta^o_p\,z^j$ plus terms uncorrelated with the state: language noise, the memory coordinate and, for $E_L$, the category level. Here $\beta^o_p$ is the forecast's coefficient vector, $z^j$ is the part of the state in component $j$, with $z^{E_L}=\bar z+\bar x^L$, and the subscript $p$ marks moments and the premium in period $p$. Let $S^o_{j,p}$ denote the state term's share of the component's cross-sectional variance:
+\[
+S^o_{j,p}=\frac{\left(g\,e_z'\beta^o_p\right)^2\Var_p(z^j)}{\left(\sigma^o_{j,p}\right)^2}.
+\]
+Because $\bar\Gamma^o_{j,p}=g\,e_z'\beta^o_p\,\pi_p\Cov_p(z^j,z)$ for next-day returns, the coefficient and the loading cancel:
+\[
+\xi^o_j\frac{\sigma^o_{j,1}}{\sigma^o_{j,2}}
+=\frac{\pi_2\Cov_2\left(z^j,z\right)}{\pi_1\Cov_1\left(z^j,z\right)}
+\sqrt{\frac{\Var_1(z^j)\,S^o_{j,2}}{\Var_2(z^j)\,S^o_{j,1}}}.
+\]
+Both encoders predict returns for the same firms and periods, so all factors other than $S$ are common to both. The assumption therefore holds if and only if $S^o_{j,2}/S^o_{j,1}$ is the same for both. If loadings, coefficients up to scale, and the variance of terms unrelated to the state stay fixed, this ratio depends only on $S^o_{j,1}$ and $\Var_2(z^j)/\Var_1(z^j)$, and equals one when $\Var(z^j)$ is unchanged. At the calibrated parameters, the state term accounts for 24\% of Llama-2's firm-identity forecast variance before January 2023 and 99\% of RoBERTa's. Memory accounts for most of Llama-2's remaining variance. With equal memory-free shares, Llama-2's firm-identity ratio of 0.32 would require $\Var(z^F)$ to fall by about 93\%.
 
 We first split at January 2023, the first January after Llama-2's cutoff, comparing Llama-2 with RoBERTa. Both encoders are past their pretraining cutoffs in period 2, giving
 \begin{equation}\label{eq:D28}
@@ -1005,7 +1017,7 @@ Returns around news announcements inform event drift, while the distribution of 
 \paragraph{Preliminary calibration.}
 Panel A of Table~\ref{tab:D2} reports the parameters fixed before the joint search. We determine $\kappa$ and $\vartheta$ from the category long--short portfolio's announcement-day return and its cumulative returns from the first eligible open through trading days 1 and 10. Up to the portfolio's return per unit of signal, these correspond to the two terms of \eqref{eq:D1}. The calibrated values are $\kappa=0.68$ and $\vartheta=0.26$, so about 98\% of post-announcement drift is complete by trading day three.
 
-We set $\Var(m_K)$ using the category-mean forecast's next-day predictive covariance, $\delta_1^2\Var(m_K)$. A forecast's long--short return is proportional to its covariance with returns divided by its standard deviation, while its raw Fama--MacBeth slope is the covariance divided by its variance. Thus, the squared long--short return divided by the slope is proportional to predictive covariance, with a common proportionality constant for forecasts evaluated on the same firm-days. We use this relation to infer the category-mean covariance from each embedding forecast's covariance and average the estimates from RoBERTa and Llama-2.
+We set $\Var(m_K)$ using the category-mean forecast's next-day predictive covariance, $\delta_1^2\Var(m_K)$. A forecast's long--short return is proportional to its covariance with returns divided by its standard deviation, while its raw Fama--MacBeth slope is the covariance divided by its variance. Thus, the squared long--short return divided by the slope is proportional to predictive covariance. We treat the proportionality constant as common across forecasts evaluated on the same firm-days. We use this relation to infer the category-mean covariance from each embedding forecast's covariance and average the estimates from RoBERTa and Llama-2.
 
 For Llama-2, we set $\phi(q)$ so that \eqref{eq:D7} equals its out-of-sample SUE $R^2$ gain of 3.2 percentage points, with event categories explaining 1.9\% of SUE variation. The out-of-sample gain lies below its population counterpart by Proposition~\ref{prop:D1}. Daily moments identify only $\phi(g)\pi^2$, so we fix Llama-2's state loading at $g=1$. The memory window follows Crane et al. (2025), while the news-count parameters are measured directly from the data. In \eqref{eq:D8}, we set $\sigma_r$ so that RoBERTa's model IC equals its data IC.
 
@@ -1176,7 +1188,7 @@ Sobol starts reaching the minimum & & & 64 of 64 & \\
 
 
 \paragraph{Calibration targets and identification.}
-We target the first horizon only where the model attributes predictability to event drift, namely daily $C_D$ and $I_D$. State-related daily targets and all monthly targets begin at horizon 2, except the relative IC ratios, which use next-day rank ICs and, unlike covariances, show no day-one excess. Little event drift remains after the signal month, so the monthly targets primarily identify state persistence, the permanent share, and the allocation of predictability across components.
+We target the first horizon only where the model attributes predictability to event drift, namely daily $C_D$ and $I_D$. State-related daily targets and all monthly targets begin at horizon 2, except the relative IC ratios, which use next-day rank ICs and, unlike covariances, show no day-one excess. Little event drift remains after the signal month, so the monthly targets primarily discipline state persistence, the permanent share, and the allocation of predictability across components.
 
 
 
@@ -1184,7 +1196,7 @@ Day-one $C_D$ determines the category-signal loading $a$. Given Llama-2's $\phi(
 
 The state premium connects the cutoff comparisons to the other calibration targets. With Llama-2's $g=1$, $\pi$ is primarily determined by its daily $F$ covariance net of memory, while the relative IC ratios determine the memory share of that covariance. The state premium also enters the return-variance restriction in \eqref{eq:D23}. Llama-2's $\phi(\eta)=0.83$ places its memory covariance at 83\% of the bound in Section~\ref{sec:lookahead}, so extending the memory window would leave less room for memory to match the cutoff ratios.
 
-The monthly calibration involves two approximations. First, each encoder's strategy has a single scale $\Upsilon$, defined in \eqref{eq:D17}, which absorbs the overall scale of MSRR shrinkage. Because ridge shrinkage varies across predictive directions, using one $\Upsilon$ for all components and horizons is an approximation. The monthly targets therefore constrain the other parameters through relative component magnitudes and term structures. Second, monthly model values assume that the characteristics are uncorrelated with the permanent state and with current and past values of the evolving state, so that $z_X^j=0$ for each component and \eqref{eq:D18} reduces to \eqref{eq:D11}--\eqref{eq:D13}. Residualization leaves $\rho_m$ unchanged for any $X$, so the decay of monthly predictability still identifies state persistence. The calibrated permanent share and allocation across components, however, depend on this assumption.
+The monthly calibration involves two approximations. First, each encoder's strategy has a single scale $\Upsilon$, defined in \eqref{eq:D17}, which absorbs the overall scale of MSRR shrinkage. Because ridge shrinkage varies across predictive directions, using one $\Upsilon$ for all components and horizons is an approximation. The monthly targets therefore discipline the other parameters through relative component magnitudes and term structures. Second, monthly model values assume that the characteristics are uncorrelated with the permanent state and with current and past values of the evolving state, so that $z_X^j=0$ for each component and \eqref{eq:D18} reduces to \eqref{eq:D11}--\eqref{eq:D13}. Residualization leaves $\rho_m$ unchanged, so the decay of monthly predictability still identifies state persistence as long as the characteristics do not span the evolving state. The calibrated permanent share and allocation across components, however, depend on this assumption.
 
 The excluded first-horizon moments provide checks on the model. In the data, firm identity's day-one covariance is about two to three times its average over days 2--10 for all three encoders, including ChronoGPT, whereas its rank IC is nearly unchanged: 0.23\% versus 0.26\% for ChronoGPT, 0.47\% versus 0.47\% for RoBERTa, and 1.09\% versus 1.02\% for Llama-2. This suggests that the excess day-one covariance reflects differences in return magnitudes or tails rather than stronger rank predictability. The model's state component, whose covariance changes little across days, does not capture this pattern.
 
@@ -1193,9 +1205,9 @@ For ChronoGPT, the corresponding $I_D$ return rises from 0.9\% to 7.5\%.
 Thus, weights fitted to month-one returns capture substantially less of the deviation's predictive content in month two than weights fitted to month-two returns. The calibrated model, with little event drift beyond the signal month and a single direction for the persistent state, cannot account for the magnitude of this horizon dependence.
 
 \paragraph{Alternative specifications.}
-Table~\ref{tab:D5} examines the sensitivity of the calibrated outcome-memory shares and state persistence to alternative specifications. We exclude discount-rate news from the variance available to memory,\footnote{About 18\% of $\sigma_\theta^2$ represents discount-rate news rather than cash-flow news. Since memory covariance depends on $\sigma_\theta^2/N_\theta$, excluding this portion is equivalent to extending the memory window from 30 to about 37 years.} include month-one $F$ and $I_L$ returns among the targets, and set $\varpi_F=1$ instead of using the empirical coverage shares. We also allow observed characteristics to explain part of the state,\footnote{We set $R^2(z\mid X)=0.29$, the valuation $R^2$ implied by \eqref{eq:D20} for RoBERTa. We do not use Llama-2's 0.47, which may reflect remembered valuations. At the baseline loadings, this assumption implies that characteristics explain about 12\% of RoBERTa's and 23\% of Llama-2's variance along the monthly state coordinate.} impose $\Var(\bar z)=0$, or allow separate monthly scales $\Upsilon$ for $F$ and $I_L$.
+Table~\ref{tab:D5} examines the sensitivity of the calibrated outcome-memory shares and state persistence to alternative specifications. We reduce the variance available to memory by the variance of state-related discount-rate news,\footnote{The variance of state-related discount-rate news is about 18\% of $\sigma_\theta^2$ (Section~\ref{sec:lookahead}). Since memory covariance depends on $\sigma_\theta^2/N_\theta$, this reduction is equivalent to extending the memory window from 30 to about 37 years.} include month-one $F$ and $I_L$ returns among the targets, and set $\varpi_F=1$ instead of using the empirical coverage shares. We also allow observed characteristics to explain part of the state,\footnote{We set $R^2(z\mid X)=0.29$, the valuation $R^2$ implied by \eqref{eq:D20} for RoBERTa. We do not use Llama-2's 0.47, which may reflect remembered valuations. At the baseline loadings, this assumption implies that characteristics explain about 12\% of RoBERTa's and 23\% of Llama-2's variance along the monthly state coordinate.} impose $\Var(\bar z)=0$, or allow separate monthly scales $\Upsilon$ for $F$ and $I_L$.
 
-Llama-2's outcome-memory shares remain between 67\% and 76\% for $F$ and between 61\% and 66\% for $E_L$, constrained by the same relative IC ratios targeted in every specification. RoBERTa's corresponding shares range from zero to 31\% and from zero to 22\%, respectively, remaining below half of Llama-2's in every specification. Excluding discount-rate news pushes Llama-2's memory reliability $\phi(\eta)$ to its upper bound, as less variance available for memory requires a more reliable memory measure to match the cutoff ratios.
+Llama-2's outcome-memory shares remain between 67\% and 76\% for $F$ and between 61\% and 66\% for $E_L$, constrained by the same relative IC ratios targeted in every specification. RoBERTa's corresponding shares range from zero to 31\% and from zero to 22\%, respectively, remaining below half of Llama-2's in every specification. Reducing the variance available to memory pushes Llama-2's memory reliability $\phi(\eta)$ to its upper bound, as less variance available for memory requires a more reliable memory measure to match the cutoff ratios.
 
 Long-horizon state persistence is also relatively stable. The firm state's 36-month autocorrelation ranges from 0.58 to 0.71, compared with 0.67 in the baseline, even as the evolving state's half-life varies from 11 to 67 months. In particular, setting $\Var(\bar z)=0$ still produces a 36-month autocorrelation of 0.69, with a half-life of 67 months. The separate-scale specification yields a similar autocorrelation but has multiple local minima, with only 38 of 64 starts reaching the reported minimum. Thus, the calibration consistently implies persistent firm information, although its division between permanent and evolving states is sensitive to the specification.
 
@@ -1237,7 +1249,7 @@ Table~\ref{tab:tab13} reports model values outside the calibration targets in tw
 
 The monthly-averaged daily forecast is the headline-weighted monthly average of a firm's daily forecasts. No moment of this forecast enters the calibration, and its components have no free scale. Its month-one $F+I_L$ covariance, multiplied by $10^6$, is 0.23 in the model against 0.57 in the data for RoBERTa and 1.67 against 2.02 for Llama-2. Its covariance also decays more slowly in the model.
 
-By \eqref{eq:D20}, the ratio of Llama-2's to RoBERTa's valuation $R^2$ from the model's state is 1.03, below the data's ratio of 1.67. Firm identity averages about 189 news items, so language noise largely averages out, and the state accounts for a similar share of both encoders' firm-identity variance. This calculation excludes the possibility that embeddings contain memory of information already reflected in valuations, which may contribute to the difference.
+By \eqref{eq:D20}, the ratio of Llama-2's to RoBERTa's valuation $R^2$ from the model's state is 1.03, below the data's ratio of 1.67. Firm identity averages about 189 news items, so language noise largely averages out, and the state accounts for a similar share of both encoders' firm-identity variance along the state coordinate. This calculation excludes the possibility that embeddings contain memory of information already reflected in valuations, which may contribute to the difference.
 
 The model's SUE $R^2$ gain for RoBERTa is 1.8 percentage points, against 0.8 in the data. The model value is a population gain, whereas the data value is out of sample. Proposition~\ref{prop:D1} shows how estimation noise reduces the out-of-sample gain. Llama-2's gain is matched by construction and therefore provides no separate check.
 
@@ -1246,7 +1258,7 @@ The model's SUE $R^2$ gain for RoBERTa is 1.8 percentage points, against 0.8 in 
 \caption{Model and Data Statistics outside the Targets}
 \label{tab:tab13}
 \begin{minipage}{\linewidth}\footnotesize
-This table reports model and data values of statistics that the calibration does not target, for RoBERTa-large and Llama-2 (13B). No targeted moment pins the upper panel's model values, while the lower panel's follow from targeted moments through the model's structure. Model values include memory, and the IC and Mincer--Zarnowitz rows approximate the forecast's variance along the memory direction by the mean memory component of its covariance with returns. The monthly-averaged daily forecast is the headline-weighted monthly average of a firm's daily ridge forecasts. $F+I_L$ is firm identity plus the idiosyncratic historical level. The month-1 $F+I_L$ and day-one rows are covariances with returns, multiplied by $10^6$. The lagged level is the historical level 36 months earlier, and valuation is log price-to-book. Model SUE gains are population values and data gains out of sample, while model ICs are Pearson and data ICs rank correlations on firm-days with returns over the ten subsequent trading days. Norm.\ marks values matched by construction.
+This table reports model and data values of statistics that the calibration does not target, for RoBERTa-large and Llama-2 (13B). The upper panel reports statistics that no targeted moment determines, and the lower panel reports statistics that the model's structure ties to targeted moments. Model values include memory, and the IC and Mincer--Zarnowitz rows approximate the forecast's variance along the memory direction by the mean memory component of its covariance with returns. The monthly-averaged daily forecast is the headline-weighted monthly average of a firm's daily ridge forecasts. $F+I_L$ is firm identity plus the idiosyncratic level. The month-1 $F+I_L$ and day-one rows are covariances with returns, multiplied by $10^6$. The lagged level is the historical level 36 months earlier, and valuation is log price-to-book. Model SUE gains are population values and data gains out of sample, while model ICs are Pearson and data ICs rank correlations on firm-days with returns over the ten subsequent trading days. Norm.\ marks values matched by construction.
 \end{minipage}
 \medskip
 
@@ -1258,15 +1270,15 @@ This table reports model and data values of statistics that the calibration does
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Statistic & RoBERTa & Llama-2 & RoBERTa & Llama-2 & Equation \\
 \midrule
-\multicolumn{6}{@{}l}{\textit{Levels outside the targets}} \\
-Monthly-averaged daily forecast, $F+I_L$, month 1 & 0.23 & 1.67 & 0.57 & 2.02 & \eqref{eq:D14}, \eqref{eq:D26} \\
+\multicolumn{6}{@{}l}{\textit{Not pinned by the targets}} \\
+Monthly-averaged daily forecast, $F+I_L$, month 1 & 0.23 & 1.67 & 0.57 & 2.02 & \eqref{eq:D14}, \eqref{eq:D25} \\
 Lagged historical level, month-1 Sharpe ratio over the current level's & 0.68 & 0.76 & 0.27 & 0.56 & \eqref{eq:D16}, \eqref{eq:D31} \\
 SUE $R^2$ gain from the embedding (pp) & 1.8 & norm. & 0.8 & 3.2 & \eqref{eq:D7} \\
 Firm-identity valuation $R^2$ from the state, Llama-2 over RoBERTa & \multicolumn{2}{c}{1.03} & \multicolumn{2}{c}{1.67} & \eqref{eq:D20} \\
 \midrule
 \multicolumn{6}{@{}l}{\textit{Model restrictions}} \\
 Firm identity, day one & 0.007 & 0.066 & 0.057 & 0.189 & \eqref{eq:D32} \\
-Monthly-averaged daily forecast, $F+I_L$, month 12 over month 1 & 0.89 & 0.95 & 0.33 & 0.82 & \eqref{eq:D14}, \eqref{eq:D26} \\
+Monthly-averaged daily forecast, $F+I_L$, month 12 over month 1 & 0.89 & 0.95 & 0.33 & 0.82 & \eqref{eq:D14}, \eqref{eq:D25} \\
 MSRR strategy, historical-level share, month 1 (\%) & 92.1 & 95.3 & 51.0 & 76.3 & \eqref{eq:D10}, \eqref{eq:D35}--\eqref{eq:D37} \\
 Mincer--Zarnowitz slope & 0.86 & 0.89 & 0.70 & 0.66 & \eqref{eq:D9} \\
 Embedding forecast IC (\%) & norm. & 2.73 & 2.41 & 2.66 & \eqref{eq:D8} \\
